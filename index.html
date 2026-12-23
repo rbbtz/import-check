@@ -3,57 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Import check</title>
+<title>Import Check</title>
 <meta name="description" content="Checks a new customer's spreadsheet before import, fixes what is safe and lists what to ask.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Crect x='5' y='6' width='22' height='5' fill='%23fff'/%3E%3Crect x='5' y='14' width='22' height='5' fill='%23c8371e'/%3E%3Crect x='5' y='22' width='22' height='5' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cfe8d8'/%3E%3Cpath d='M7 5v22M13 5v22M25 5v22' stroke='%23103d2b' stroke-width='4'/%3E%3Cpath d='M19 5v22' stroke='%23ff9a2e' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header>
-  <p class="name">Import check</p>
-  <h1 id="headline"></h1>
-  <div class="bar" id="bar" role="img"></div>
-  <dl id="tally"></dl>
+  <p class="name">Import Check</p>
+  <p class="own"><span id="filesaid" role="status">Sample equipment list</span> <button type="button" id="reset" hidden>Go back to the sample</button> <label class="pickfile">Check your own CSV<input type="file" id="file" accept=".csv,.tsv,.txt"></label></p>
 </header>
 <main>
-  <section>
-    <h2>Questions for the customer</h2>
-    <p id="qintro"></p>
-    <ol id="questions"></ol>
-  </section>
-  <section>
-    <h2>Every row, checked</h2>
-    <div class="tools">
-      <div class="tabs" id="tabs" role="group" aria-label="Show rows"></div>
-      <p class="key"><span><i class="k fixed"></i>Fixed</span><span><i class="k ask"></i>Needs an answer</span></p>
-    </div>
-    <div class="scroll" tabindex="0" aria-label="Checked rows"><table id="table"></table></div>
-    <p class="small" id="more"></p>
-  </section>
-  <div class="two">
-    <section>
-      <h2>Message to the customer</h2>
-      <pre id="letter"></pre>
-      <p><button type="button" id="copyletter">Copy the message</button></p>
+  <h1 id="headline"></h1>
+  <div class="desk">
+  <div class="strip">
+    <canvas id="strip" role="img"></canvas>
+    <p class="ends"><span id="first"></span><span id="trace" role="status"></span><span id="last"></span></p>
+    <ul class="key" id="tally"></ul>
+  </div>
+    <section class="ask">
+      <h2>Ask the customer</h2>
+      <p id="qintro"></p>
+      <ol id="questions"></ol>
     </section>
-    <section>
-      <h2>Clean file</h2>
-      <p id="cleantext"></p>
-      <p class="acts"><button type="button" id="copycsv">Copy as CSV</button> <button type="button" id="download">Download CSV</button></p>
-      <p id="said" role="status"></p>
-      <h2 class="gap">How the columns were matched</h2>
-      <p>Change a match if it is wrong.</p>
-      <div id="map"></div>
+    <section class="paper">
+      <div class="tabs" id="tabs" role="group" aria-label="Show rows"></div>
+      <div class="scroll" id="scroll" tabindex="0" aria-label="Checked rows"><table id="table"></table></div>
+      <p class="small" id="more"></p>
     </section>
   </div>
-  <section>
-    <h2>Check your own file</h2>
-    <p>Choose an equipment list saved as CSV. It is read in your browser and never uploaded.</p>
-    <p class="acts"><input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="CSV file"> <button type="button" id="reset" hidden>Go back to the sample</button></p>
-    <p id="filesaid" role="status"></p>
-  </section>
-  <footer>The sample is invented. No real clinic, person or purchase appears in it. An independent portfolio project by <a href="https://github.com/rbbtz">Rob Betz</a>.</footer>
+  <div class="out">
+    <section class="letter">
+      <h2>Message to the customer</h2>
+      <pre id="letter"></pre>
+      <button type="button" id="copyletter">Copy the message</button>
+    </section>
+    <div>
+      <section>
+        <h2>Clean file</h2>
+        <p id="cleantext"></p>
+        <p class="acts"><button type="button" id="download">Download CSV</button> <button type="button" class="plain" id="copycsv">Copy as CSV</button></p>
+        <p id="said" role="status"></p>
+      </section>
+      <section>
+        <h2>Column matches</h2>
+        <p>Change a match if it is wrong.</p>
+        <div id="map"></div>
+      </section>
+    </div>
+  </div>
+  <footer>The sample is invented. No real clinic, person or purchase appears in it. Files you choose are read in your browser and never uploaded. An independent portfolio project by <a href="https://github.com/rbbtz">Rob Betz</a>.</footer>
 </main>
 <script src="data/sample.js"></script>
 <script src="src/schema.js"></script>

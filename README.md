@@ -4,7 +4,7 @@
 
 **[Open the live demo](https://rbbtz.github.io/import-check/)**
 
-![A bar showing 137 rows ready and 103 waiting, above a list of questions for the customer](docs/screenshot.png)
+![A strip with one tick for each of 243 rows, above the questions for the customer and the checked spreadsheet](docs/screenshot.png)
 
 The equipment list is invented. The mistakes in it are the kind real spreadsheets have.
 
@@ -53,6 +53,10 @@ Everything runs in the browser. The file is never uploaded.
 - **A blocked row beats a wrong row.** A missing record gets noticed. A wrong date does not.
 - **Exact copies are dropped without asking.** The message says how many.
 - **Cells that could run as formulas are made safe** in the clean file, because someone will open it in a spreadsheet.
+
+## Why it looks this way
+
+The page looks like green-bar computer paper with an orange highlighter, because the job is reading a long printout and marking what needs an answer. The strip at the top is the whole file, one tick for each row in the customer's own order. Point at a question and its rows stand up. The typeface is Atkinson Hyperlegible, drawn to keep look-alike characters such as 0 and O apart.
 
 ## Limits
 
