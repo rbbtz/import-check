@@ -4,17 +4,17 @@
   const { parse, match, check, toCsv, letter } = ImportCheck;
   const t = new Date();
   const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-  let file, map, answers, result, original, tab = 'all';
+  let schema = SCHEMA, file, map, answers, result, original, tab = 'all';
 
   function load(text) {
     file = parse(text); answers = {}; tab = 'all';
-    map = match(file.headers, file.rows, SCHEMA);
+    map = match(file.headers, file.rows, schema);
     draw();
   }
 
   const ready = (r) => r.tally.fine + r.tally.fixed;
   // How many more rows load if this one question is answered.
-  const gain = (q) => ready(check(file, SCHEMA, map, { ...answers, [q.id]: q.options[0][0] }, today)) - ready(result);
+  const gain = (q) => ready(check(file, schema, map, { ...answers, [q.id]: q.options[0][0] }, today)) - ready(result);
 
   const INK = { ready: '#103d2b', ask: '#ff9a2e', copy: '#fff' };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,8 +52,8 @@
   }
 
   function draw() {
-    result = check(file, SCHEMA, map, answers, today);
-    original = check(file, SCHEMA, map, {}, today);
+    result = check(file, schema, map, answers, today);
+    original = check(file, schema, map, {}, today);
     const n = result.rows.length, r = ready(result);
     const open = result.questions.filter((q) => q.options).map((q) => ({ q, gain: gain(q) })).sort((a, b) => b.gain - a.gain);
     const best = open[0] && open[0].gain > 0 ? open[0].gain : 0;
@@ -86,7 +86,7 @@
     const all = result.rows.filter((o) => tab === 'all' || (tab === 'ready' ? o.state === 'fine' || o.state === 'fixed' : o.state === tab));
     const LIMIT = 300, start = found === undefined || all.length <= LIMIT ? 0 : Math.max(0, found - 10);
     const rows = all.slice(start, start + LIMIT);
-    const cols = SCHEMA.filter((f) => map[f.id] >= 0);
+    const cols = schema.filter((f) => map[f.id] >= 0);
     $('table').innerHTML = `<thead><tr><th scope="col">Row</th>${cols.map((f) => `<th scope="col">${f.name}</th>`).join('')}</tr></thead><tbody>${rows.map((o) => {
       const from = o.copyOf === undefined ? o : null;
       return `<tr${o.r === found ? ' class="found"' : ''}><td>${o.line}</td>${cols.map((f) => {
@@ -103,7 +103,7 @@
   }
 
   function mapping() {
-    $('map').innerHTML = SCHEMA.map((f) => `<label>${f.name}<select data-f="${f.id}"><option value="-1">Not in the file</option>${file.headers.map((h, i) => `<option value="${i}"${map[f.id] === i ? ' selected' : ''}>${esc(h.trim() || `Column ${i + 1}`)}</option>`).join('')}</select></label>`).join('');
+    $('map').innerHTML = schema.map((f) => `<label>${f.name}<select data-f="${f.id}"><option value="-1">Not in the file</option>${file.headers.map((h, i) => `<option value="${i}"${map[f.id] === i ? ' selected' : ''}>${esc(h.trim() || `Column ${i + 1}`)}</option>`).join('')}</select></label>`).join('');
     const spare = file.headers.filter((h, i) => !Object.values(map).includes(i));
     if (spare.length) $('map').insertAdjacentHTML('beforeend', `<p class="small">Not imported: ${spare.map((h) => esc(h.trim())).join(', ')}</p>`);
   }
@@ -135,20 +135,40 @@
     answers = {}; draw();
   };
   $('copyletter').onclick = (e) => { copy($('letter').textContent, e.target, ''); setTimeout(() => { e.target.textContent = 'Copy the message'; }, 2500); };
-  $('copycsv').onclick = () => copy(toCsv(result, SCHEMA), null, `${ready(result)} rows copied.`);
+  $('copycsv').onclick = () => copy(toCsv(result, schema), null, `${ready(result)} rows copied.`);
   if (/claude/.test(location.hostname)) $('download').hidden = true; // downloads are blocked inside that preview
   $('download').onclick = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([toCsv(result, SCHEMA)], { type: 'text/csv' }));
+    a.href = URL.createObjectURL(new Blob([toCsv(result, schema)], { type: 'text/csv' }));
     a.download = 'clean-import.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  // One import teaches the next.
+  const names = (l) => l.map(esc).join(', ');
+  $('saverecipe').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Recipe.save(schema, file.headers, map, answers), null, 2)], { type: 'application/json' }));
+    a.download = 'import-recipe.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('again').innerHTML = `<p>Saved ${Object.keys(map).length} column matches and ${Object.keys(answers).length} ${Object.keys(answers).length === 1 ? 'answer' : 'answers'}.</p>`;
+  };
+  const pickFile = (id, run) => { $(id).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { run(await f.text(), f.name); } catch (err) { $('again').innerHTML = `<p>${esc(err instanceof SyntaxError ? 'That file is not a saved recipe.' : err.message)}</p>`; } e.target.value = ''; }; };
+  pickFile('recipe', (text) => {
+    const r = Recipe.use(JSON.parse(text), file.headers); schema = r.schema; map = r.map; answers = r.answers; draw();
+    $('again').innerHTML = `<p>Recipe applied. ${ready(result)} of ${result.rows.length} rows are ready.</p>${r.missing.length ? `<p>These columns were in the last file and are not in this one: ${names(r.missing)}.</p>` : ''}${r.extra.length ? `<p>These columns are not in the recipe: ${names(r.extra)}.</p>` : ''}`;
+  });
+  pickFile('template', (text, name) => {
+    schema = Recipe.schemaFrom(parse(text)); answers = {}; map = match(file.headers, file.rows, schema); tab = 'all'; draw();
+    $('again').innerHTML = `<p>Now checking against ${esc(name)}. ${schema.map((f) => `${esc(f.name)} is ${{ code: 'an ID', text: 'text', whole: 'a whole number', money: 'an amount', date: 'a date', email: 'an email address', choice: 'a fixed list' }[f.type]}`).join('. ')}.</p>`;
+  });
+  pickFile('lastfile', (text) => {
+    const d = Recipe.since(parse(text), result, schema), list = (l, f) => (l.length ? `<ul>${l.slice(0, 12).map((x) => `<li>${f(x)}</li>`).join('')}${l.length > 12 ? `<li>${l.length - 12} more</li>` : ''}</ul>` : '');
+    $('again').innerHTML = `<p><b>${d.added.length}</b> new, <b>${d.changed.length}</b> changed, <b>${d.gone.length}</b> no longer in the file, <b>${d.same}</b> the same.${d.waiting ? ` ${d.waiting} still waiting on an answer were not compared.` : ''}</p>${list(d.changed, (x) => `Row ${x.line}, ${esc(x.id)}: ${x.moved.map((m) => `${esc(m.field)} was ${esc(m.was || 'blank')}, now ${esc(m.now || 'blank')}`).join('; ')}`)}${d.gone.length ? `<p>Ask before removing these: ${names(d.gone.slice(0, 20))}${d.gone.length > 20 ? ` and ${d.gone.length - 20} more` : ''}.</p>` : ''}`;
+  });
   $('file').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     $('filesaid').className = 'on'; const text = await f.text(), p = parse(text);
     if (p.headers.length < 2 || !p.rows.length || p.rows.length > 20000) { $('filesaid').textContent = p.rows.length > 20000 ? 'This page handles up to 20,000 rows.' : 'That file does not look like a CSV with a header row.'; return; }
     load(text); $('reset').hidden = false; $('filesaid').textContent = f.name; scrollTo(0, 0);
   };
-  $('reset').onclick = () => { load(SAMPLE); $('reset').hidden = true; $('file').value = ''; $('filesaid').textContent = 'Sample equipment list'; $('filesaid').className = ''; scrollTo(0, 0); };
+  $('reset').onclick = () => { schema = window.SCHEMA; $('again').innerHTML = ''; load(SAMPLE); $('reset').hidden = true; $('file').value = ''; $('filesaid').textContent = 'Sample equipment list'; $('filesaid').className = ''; scrollTo(0, 0); };
   load(SAMPLE);
   new ResizeObserver(() => strip()).observe($('strip'));
 }

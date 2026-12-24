@@ -143,11 +143,11 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) need(`email:${f.id}`, { text: (n) => `${count(n, 'email address is', 'email addresses are')} not valid. What are the right addresses?` });
           else if (v !== text) fix(v, 'Written as a plain email address');
         } else if (f.type === 'code') {
-          if (/^\d(\.\d+)?E\+\d+$/i.test(text)) need(`rounded:${f.id}`, { text: (n) => `Excel shortened ${count(n, 'item code', 'item codes')}, such as ${text}, and the digits are gone. What are the full codes?` });
+          if (/^\d(\.\d+)?E\+\d+$/i.test(text)) need(`rounded:${f.id}`, { text: (n) => `Excel shortened ${count(n, 'value', 'values')} in ${f.name.toLowerCase()}, such as ${text}, and the digits are gone. What are the full numbers?` });
           else if (steady && /^\d+$/.test(text) && text.length < usual) {
             const said = answers[`zeros:${f.id}`];
             if (said === 'yes') fix(text.padStart(usual, '0'), 'Leading zeros put back');
-            else if (said !== 'no') need(`zeros:${f.id}`, { text: (n) => `${count(n, 'item code is', 'item codes are')} shorter than the usual ${usual} digits. Excel often drops zeros at the front. Should ${text} be ${text.padStart(usual, '0')}?`, options: [['yes', 'Yes, put the zeros back'], ['no', 'No, they are right']] });
+            else if (said !== 'no') need(`zeros:${f.id}`, { text: (n) => `${count(n, 'value in ' + f.name.toLowerCase() + ' is', 'values in ' + f.name.toLowerCase() + ' are')} shorter than the usual ${usual} digits. Excel often drops zeros at the front. Should ${text} be ${text.padStart(usual, '0')}?`, options: [['yes', 'Yes, put the zeros back'], ['no', 'No, they are right']] });
           }
         }
       });
@@ -157,7 +157,7 @@
         for (const o of live) { const c = o.cells[f.id]; if (c.now && !c.ask) by.set(c.now, [...(by.get(c.now) || []), o]); }
         for (const [code, list] of by) if (list.length > 1) for (const o of list) {
           const id = `same:${code}`; o.cells[f.id].ask = id; o.asks.push(id);
-          ask(id, f, o.r, { text: (n) => `${n} different rows share the item code ${code}. Which one should keep it?` });
+          ask(id, f, o.r, { text: (n) => `${n} different rows share the ${f.name.toLowerCase()} ${code}. Which one should keep it?` });
         }
       }
     }
@@ -181,7 +181,7 @@
 
   function letter(result) {
     const t = result.tally, load = t.fine + t.fixed, all = load + t.ask + t.copy;
-    const lines = ['Hi,', '', `Thank you for sending your equipment list. ${load} of the ${all} rows are ready to load.`];
+    const lines = ['Hi,', '', `Thank you for sending your file. ${load} of the ${all} rows are ready to load.`];
     if (result.questions.length) {
       lines.push(`We need your help with ${result.questions.length === 1 ? 'one question' : `${result.questions.length} questions`} to load the rest.`, '');
       result.questions.forEach((q, i) => {
