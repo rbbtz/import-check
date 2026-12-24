@@ -54,11 +54,21 @@
       </section>
     </div>
   </div>
+  <section class="again">
+    <h2>Make the next import easier</h2>
+    <div class="tools">
+      <div><h3>Save what you learned</h3><p>A recipe keeps the column matches and your answers, not the customer's rows. Use it on their next file and the same questions never come back.</p><p class="acts"><button type="button" id="saverecipe">Save the recipe</button><label class="pickfile">Use a recipe<input type="file" id="recipe" accept=".json"></label></p></div>
+      <div><h3>Check for your own product</h3><p>Choose the import template you already give customers. Its headers become the rules, and a star marks a required column.</p><p class="acts"><label class="pickfile">Choose your template<input type="file" id="template" accept=".csv,.tsv"></label></p></div>
+      <div><h3>See what changed</h3><p>Choose the clean file from the last import. Only new and changed rows need a second look.</p><p class="acts"><label class="pickfile">Choose the last clean file<input type="file" id="lastfile" accept=".csv"></label></p></div>
+    </div>
+    <div id="again" role="status"></div>
+  </section>
   <footer>The sample is invented. No real clinic, person or purchase appears in it. Files you choose are read in your browser and never uploaded. An independent portfolio project by <a href="https://github.com/rbbtz">Rob Betz</a>.</footer>
 </main>
 <script src="data/sample.js"></script>
 <script src="src/schema.js"></script>
 <script src="src/check.js"></script>
+<script src="src/recipe.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

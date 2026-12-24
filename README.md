@@ -32,6 +32,19 @@ Two things go wrong. A script guesses, and wrong data loads without anyone notic
 | Shows how many rows each answer frees | Tells you what to ask first |
 | Writes the message to the customer | Uses the row numbers in their own file |
 | Keeps the original beside every fix | The customer can check the work |
+| Saves a recipe | The next file from this customer uses the same matches and answers |
+| Reads your own import template | It checks for your product, not just the sample one |
+| Compares with the last file | Only new and changed rows need a second look |
+
+A recipe holds column names, settings and answers. It does not hold the customer's rows.
+
+To run it on a schedule:
+
+```
+node bin/import-check.js customer.csv --template product.csv --recipe customer.json --last clean.csv --out clean.csv --letter letter.txt
+```
+
+It exits with an error when something still needs an answer, so an import can stop and ask.
 
 ## What it will not guess
 
@@ -76,7 +89,7 @@ These are proposed measures. The project has not been tested with users yet.
 
 1. Run it on ten real files from past customers and count what it misses.
 2. Let the customer answer the questions on a page of their own.
-3. Remember a customer's answers, so their second file needs fewer questions.
+3. Read Excel workbooks directly.
 
 ## Run it
 
@@ -88,11 +101,13 @@ npm test
 
 ```
 src/check.js             reading, matching, checking and the message
+src/recipe.js            recipes, templates and what changed since last time
 src/schema.js            what the product expects
 src/app.js               interface
 data/sample.csv          the invented list
 scripts/make_sample.py   writes the list and records its mistakes
-test/                    13 tests
+bin/                     the command line version
+test/                    20 tests
 ```
 
 ## About
