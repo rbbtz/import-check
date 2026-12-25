@@ -16,7 +16,7 @@
   // How many more rows load if this one question is answered.
   const gain = (q) => ready(check(file, schema, map, { ...answers, [q.id]: q.options[0][0] }, today)) - ready(result);
 
-  const INK = { ready: '#103d2b', ask: '#ff9a2e', copy: '#fff' };
+  const INK = { ready: '#253122', ask: '#f48067', copy: '#fff' };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const kind = (o) => (o.state === 'fine' || o.state === 'fixed' ? 'ready' : o.state);
   let shown = [], lit = null, frame = 0;
@@ -34,7 +34,7 @@
       for (let r = from; r < to; r++) { const s = i / n <= done ? kind(rows[r]) : shown[r]; if (rank[s] > rank[k]) k = s; if (lit && lit.has(r)) hit = true; }
       const tall = lit ? (hit ? h : h * 0.34) : h, x = Math.round(i * step * d) / d;
       g.globalAlpha = lit && !hit ? 0.35 : 1;
-      if (k === 'copy') { g.strokeStyle = '#4b6a5c'; g.strokeRect(x + 0.5, h - tall + 0.5, Math.max(0.5, thick - 1), tall - 1); }
+      if (k === 'copy') { g.strokeStyle = '#55604f'; g.strokeRect(x + 0.5, h - tall + 0.5, Math.max(0.5, thick - 1), tall - 1); }
       else { g.fillStyle = INK[k]; g.fillRect(x, h - tall, thick, tall); }
     }
   }

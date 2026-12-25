@@ -69,7 +69,9 @@ Everything runs in the browser. The file is never uploaded.
 
 ## Why it looks this way
 
-The page looks like green-bar computer paper with an orange highlighter, because the job is reading a long printout and marking what needs an answer. The strip at the top is the whole file, one tick for each row in the customer's own order. Point at a question and its rows stand up. The typeface is Atkinson Hyperlegible, drawn to keep look-alike characters such as 0 and O apart.
+The page looks like striped computer paper with a coral highlighter, because the job is reading a long printout and marking what needs an answer. The strip at the top is the whole file, one tick for each row in the customer's own order. Point at a question and its rows stand up. The typeface is Atkinson Hyperlegible, drawn to keep look-alike characters such as 0 and O apart.
+
+The colors come from one set in _A Dictionary of Color Combinations_, which Sanzo Wada began in the 1930s. Every project of mine uses the same set.
 
 ## Limits
 
